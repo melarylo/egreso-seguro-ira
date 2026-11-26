@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Socialización: Egreso seguro en IRA pediátrica</title>
+<style>
+:root{--navy:#0b3a5b;--teal:#0e7c86;--bg:#f3f6f9;--card:#fff;--ink:#17232f;--muted:#5b6b7a;--line:#dbe3ea;--ok:#1f8a4c;--bad:#c0392b;--warn:#b7791f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+.top .brand{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:820px;margin:0 auto}
+.top .brand svg{width:26px;height:26px;fill:#fff;flex:none}
+.top .brand b{display:block;font-size:14px;line-height:1.2}
+.top .brand span{font-size:12px;opacity:.85}
+.progress{height:5px;background:rgba(255,255,255,.2)}
+#bar{height:100%;width:0;background:#5fd0d8;transition:width .2s}
+main{max-width:820px;margin:0 auto;padding:18px 16px 110px}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px;color:var(--navy)}
+h2{font-size:20px;margin:0 0 4px;color:var(--navy)}
+p{margin:0 0 10px}
+.sub{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid #b9c6d2;border-radius:10px;background:#fff}
+input:focus,button:focus-visible{outline:3px solid #8fd3d9;outline-offset:1px}
+input[readonly]{background:#eef3f7;color:#34495c}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.radios label{margin:0;flex:1;min-width:150px;display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid #b9c6d2;border-radius:10px;font-weight:500;background:#fff;cursor:pointer}
+.radios input{width:18px;height:18px}
+.err{color:var(--bad);font-size:13px;margin-top:6px;min-height:1em}
+.banner{border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
+.banner.warn{background:#fff6e5;border:1px solid #f0cf8a;color:#6b4a0b}
+.banner.ok{background:#e8f6ee;border:1px solid #a9dcc0;color:#165c35}
+.banner.bad{background:#fdecea;border:1px solid #f1b5ae;color:#8a2a20}
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.nav .in{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.nav .cnt{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+button.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--navy);padding:11px 18px;background:#fff;color:var(--navy);cursor:pointer;min-height:44px}
+button.btn.pri{background:var(--navy);color:#fff}
+button.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+button.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+/* indicador */
+.year{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.big{font-size:44px;font-weight:800;color:var(--teal);line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.tile .m{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tile .f{font-size:30px;font-weight:800;color:var(--navy)}
+.tile .f small{font-size:15px;color:var(--muted);font-weight:600}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .p{display:inline-block;margin-top:6px;font-size:12px;background:#eef3f7;border-radius:20px;padding:2px 10px;color:#34495c}
+.zero{background:#e8f6ee;border:1px solid #a9dcc0;border-radius:14px;padding:14px;margin-top:12px;text-align:center}
+.zero .mm{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.zero .mm span{background:#fff;border:1px solid #a9dcc0;border-radius:10px;padding:6px 12px;font-weight:700;color:#165c35;font-size:14px}
+.zero .mm i{display:block;font-style:normal;font-weight:800;font-size:20px}
+.zero strong{color:#165c35;font-size:16px}
+.quote{border-left:5px solid var(--teal);background:#e9f5f6;padding:12px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:14px 0}
+.note{font-size:12px;color:var(--muted)}
+/* claves */
+.chain{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chain .pill{font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 9px;border-radius:20px;background:#e5ebf1;color:#5b6b7a;border:1px solid transparent}
+.chain .pill.on{color:#fff}
+.chain .ar{color:#8a99a8;font-size:12px}
+.clave{border-radius:16px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.clave .hd{display:flex;align-items:center;gap:14px;padding:16px;color:#fff}
+.clave .hd .num{font-size:13px;font-weight:700;opacity:.9}
+.clave .hd .nm{font-size:30px;font-weight:800;letter-spacing:.03em;line-height:1.1}
+.ic{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.clave .bd{padding:16px}
+.clave .qq{font-size:19px;font-weight:700;margin-bottom:8px;color:var(--navy)}
+.clave ul{margin:0;padding:0;list-style:none}
+.clave li{display:flex;gap:10px;padding:9px 0;border-top:1px solid #edf1f5;font-size:16px}
+.clave li:first-child{border-top:0}
+.clave li:before{content:"✓";font-weight:800;color:var(--c,#0e7c86)}
+.callout{margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff6e5;border:1px solid #f0cf8a;font-weight:700;color:#6b4a0b}
+/* checklist */
+.chk{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.chk button{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;border:2px solid #b9c6d2;border-radius:12px;background:#fff;padding:12px;cursor:pointer;min-height:56px}
+.chk button .box{width:28px;height:28px;border-radius:8px;border:2px solid #8a99a8;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.chk button.on{border-color:var(--ok);background:#effaf3}
+.chk button.on .box{background:var(--ok);border-color:var(--ok)}
+.chk b{display:block;font-size:16px}
+.chk span{font-size:13px;color:var(--muted)}
+.ask{background:var(--navy);color:#fff;border-radius:14px;padding:16px;margin-top:14px;font-size:17px}
+.ask small{display:block;opacity:.8;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+/* postest */
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opts button{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;border:2px solid #b9c6d2;border-radius:12px;background:#fff;padding:12px;cursor:pointer}
+.opts button .lt{width:28px;height:28px;border-radius:50%;background:#e5ebf1;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;color:var(--navy)}
+.opts button.sel{border-color:var(--teal);background:#e9f5f6}
+.opts button.sel .lt{background:var(--teal);color:#fff}
+.qn{font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
+.qt{font-size:18px;font-weight:650;margin:6px 0}
+.score{text-align:center;padding:10px 0}
+.score .n{font-size:54px;font-weight:800;line-height:1}
+.verdict{border-radius:14px;padding:14px;font-weight:700;font-size:16px;margin:10px 0}
+.verdict.ok{background:#e8f6ee;border:1px solid #a9dcc0;color:#165c35}
+.verdict.bad{background:#fdecea;border:1px solid #f1b5ae;color:#8a2a20}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px}
+details summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.fb{padding:8px 0;border-top:1px solid #edf1f5;font-size:14px}
+.fb:first-of-type{border-top:0}
+.fb .g{color:var(--ok);font-weight:700}.fb .b{color:var(--bad);font-weight:700}
+/* final */
+.finalbox{background:var(--navy);color:#fff;border-radius:16px;padding:22px 18px;text-align:center;margin-top:14px}
+.finalbox .chain{justify-content:center}
+.finalbox .chain .pill{background:rgba(255,255,255,.14);color:#fff}
+.finalbox .q{font-size:20px;font-weight:700;line-height:1.35;margin-top:10px}
+/* admin */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.sum .tile .f{font-size:28px}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:720px}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid #edf1f5}
+.st-ok{color:var(--ok);font-weight:800}.st-bad{color:var(--bad);font-weight:800}
+a.lnk{color:var(--teal);font-size:13px;cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font:inherit;font-size:13px}
+@media(max-width:480px){.clave .hd .nm{font-size:24px}.big{font-size:38px}h1{font-size:20px}}
+@media print{.nav,.top{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+    <div><b>Hospital Regional de Zipaquirá</b><span>Servicio de Pediatría · Socialización institucional</span></div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+</header>
+<main id="app"></main>
+<footer class="nav" id="nav"><div class="in">
+  <button class="btn" id="prev">Anterior</button>
+  <div class="cnt" id="cnt"></div>
+  <button class="btn pri" id="next">Siguiente</button>
+</div></footer>
+
+<!-- Librerías (PDF, Excel, Firebase) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN DE PERSISTENCIA (ver LEEME-configuracion.md)
+   Pegue aquí la configuración web de su proyecto Firebase.
+   Mientras apiKey esté vacío la app funciona en MODO LOCAL: los
+   resultados quedan SOLO en el dispositivo de cada participante y NO
+   se consolidan entre personas.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyClwC6sUmafRmIrBuiusE9Pc866PF5GX_4",
+  authDomain: "egreso-seguro-hrz.firebaseapp.com",
+  databaseURL: "https://egreso-seguro-hrz-default-rtdb.firebaseio.com",
+  projectId: "egreso-seguro-hrz",
+  storageBucket: "egreso-seguro-hrz.firebasestorage.app",
+  messagingSenderId: "622009494413",
+  appId: "1:622009494413:web:4cc6febc5f4d46de676bc4"
+};
+const COLECCION = "socializacion_egreso_ira";
+</script>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- utilidades ---------- */
+const COL = COLECCION;
+const LS_LOCAL='hrz_ira_registros_local', LS_PEND='hrz_ira_pendientes';
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){ return []; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } };
+const p2 = n => String(n).padStart(2,'0');
+const fmtDate = d => p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear();
+const fmtTime = d => p2(d.getHours())+':'+p2(d.getMinutes());
+const genId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const withTimeout = (p,ms) => Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+
+/* ---------- Firebase (opcional) ---------- */
+let REMOTE=false, db=null, auth=null;
+try{
+  if(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && window.firebase){
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db=firebase.database(); auth=firebase.auth(); REMOTE=true;
+  }
+}catch(e){ console.error('Firebase no pudo iniciarse',e); REMOTE=false; }
+
+/* ---------- contenido ---------- */
+const ICON = {
+  logo:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  estable:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/>',
+  tolera:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  tratamiento:'<path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
+  alarmas:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  control:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'
+};
+const CL = [
+ {k:'estable',name:'ESTABLE',c:'#0e7c86',q:'¿Está clínicamente listo para irse?',
+  items:['Estado general adecuado.','Trabajo respiratorio compatible con manejo ambulatorio.','Oxigenación adecuada para su condición clínica.','Ausencia de necesidad de soporte hospitalario.']},
+ {k:'tolera',name:'TOLERA',c:'#2a8f4a',q:'¿Puede mantenerse adecuadamente en casa?',
+  items:['Tolerancia a la vía oral.','Hidratación adecuada.','Alimentación acorde con edad y condición clínica.']},
+ {k:'tratamiento',name:'TRATAMIENTO',c:'#2b5fb0',q:'¿El cuidador sabe qué hacer en casa?',
+  intro:'Debe comprender:',
+  items:['Qué medicamento administrar.','Qué dosis.','Cada cuánto.','Durante cuánto tiempo.','Técnica inhalatoria correcta cuando corresponda.'],
+  callout:'No basta con formular: debemos comprobar que el cuidador comprendió el tratamiento.'},
+ {k:'alarmas',name:'ALARMAS',c:'#c0392b',q:'¿El cuidador sabe cuándo regresar?',
+  items:['Aumento de dificultad respiratoria.','Cianosis.','Deterioro del estado general o alteración de conciencia.','Incapacidad para beber o alimentarse.','Signos de deshidratación.','Otros signos de deterioro relevantes según edad y diagnóstico.'],
+  callout:'No basta con escribir los signos de alarma: debemos asegurarnos de que el cuidador los comprendió.'},
+ {k:'control',name:'CONTROL',c:'#6a4fb3',q:'¿Qué pasa después del egreso?',
+  intro:'Debe quedar establecido:',
+  items:['Cuándo debe controlarse.','Dónde debe realizar el control.','Qué hacer si no mejora.','Cuándo regresar antes del control programado.']}
+];
+const CHK_SUB = ['Estado general, respiración y oxigenación listos','Vía oral e hidratación adecuadas','El cuidador comprende medicamento, dosis y técnica','El cuidador comprende cuándo regresar','Cuándo, dónde y qué hacer si no mejora'];
+
+const QS = [
+ {q:'Un niño hospitalizado por IRA presenta mejoría clínica y se considera candidato a egreso. ¿Cuál de los siguientes elementos forma parte de un egreso seguro?',
+  o:['Mejoría clínica únicamente.','Saturación adecuada únicamente.','Estabilidad clínica, adecuada tolerancia y posibilidad de manejo domiciliario.','Haber completado al menos 48 horas de hospitalización.'],c:2},
+ {q:'Antes del egreso se prescribe tratamiento inhalado. ¿Cuál es la mejor conducta?',
+  o:['Entregar la fórmula médica.','Explicar verbalmente la dosis.','Explicar el tratamiento y verificar que cuidador/paciente realice adecuadamente la técnica inhalatoria.','Remitir la explicación al control ambulatorio.'],c:2},
+ {q:'¿Cuál de las siguientes estrategias ofrece mayor seguridad al momento del egreso?',
+  o:['Entregar recomendaciones escritas.','Registrar signos de alarma en la historia.','Explicar los signos de alarma y verificar que el cuidador los haya comprendido.','Recomendar regresar si el niño empeora.'],c:2},
+ {q:'Un niño está clínicamente estable, pero presenta pobre tolerancia oral. ¿Cuál es la conducta más apropiada?',
+  o:['Egresarlo porque ya no requiere oxígeno.','Egresarlo si el cuidador acepta.','Reevaluar antes del egreso, dado que la adecuada tolerancia e hidratación forman parte de los criterios de seguridad.','Dar egreso y recomendar hidratación en casa.'],c:2},
+ {q:'¿Cuál de los siguientes elementos debe quedar definido antes del egreso?',
+  o:['Únicamente el tratamiento farmacológico.','Tratamiento, signos de alarma y plan de seguimiento/control.','Únicamente los signos de alarma.','Control solo si reaparecen los síntomas.'],c:1}
+];
+const LET=['A','B','C','D'];
+
+/* ---------- estado ---------- */
+const STEPS=[{t:'reg'},{t:'ind25'},{t:'ind26'},
+  {t:'clave',i:0},{t:'clave',i:1},{t:'clave',i:2},{t:'clave',i:3},{t:'clave',i:4},
+  {t:'check'},
+  {t:'q',i:0},{t:'q',i:1},{t:'q',i:2},{t:'q',i:3},{t:'q',i:4},
+  {t:'res'},{t:'fin'}];
+const ST_CHECK=8, ST_Q0=9, ST_QL=13, ST_RES=14, ST_FIN=15;
+const newOrders = () => QS.map(()=>shuffle([0,1,2,3]));
+const S={step:0,nombre:'',cargo:'',servicio:'Pediatría – Hospital Regional de Zipaquirá',sessionId:'',
+  checks:[false,false,false,false,false],answers:[],orders:newOrders(),intento:0,result:null,save:'',regErr:{}};
+
+/* ---------- guardado ---------- */
+async function saveRecord(rec){
+  if(!REMOTE){ const a=lsGet(LS_LOCAL); a.push(rec); lsSet(LS_LOCAL,a); return 'local'; }
+  try{ await withTimeout(db.ref(COL).push(rec),12000); return 'remoto'; }
+  catch(e){ const p=lsGet(LS_PEND); p.push(rec); lsSet(LS_PEND,p); return 'pendiente'; }
+}
+async function flushPending(){
+  if(!REMOTE) return 0;
+  const p=lsGet(LS_PEND); if(!p.length) return 0;
+  const rest=[]; let ok=0;
+  for(const r of p){
+    try{ await withTimeout(db.ref(COL).push(r),12000); ok++; }catch(e){ rest.push(r); }
+  }
+  lsSet(LS_PEND,rest); return ok;
+}
+
+/* ---------- vistas ---------- */
+function chain(active){
+  return '<div class="chain">'+CL.map((c,i)=>
+    '<span class="pill'+(active===i?' on':'')+'"'+(active===i?' style="background:'+c.c+'"':'')+'>'+c.name+'</span>'+(i<4?'<span class="ar">→</span>':'')
+  ).join('')+'</div>';
+}
+function tile(m,n,N,p){
+  return '<div class="tile"><div class="m">'+m+'</div><div class="f">'+n+' <small>/ '+N+'</small></div><div class="l">reingresos / egresos</div><span class="p">'+p+'</span></div>';
+}
+const V={
+ reg(){
+  const now=new Date(), e=S.regErr;
+  return '<h1>Socialización: Egreso seguro en IRA pediátrica</h1>'+
+  '<p class="sub">Actividad para pediatras y médicos hospitalarios del Servicio de Pediatría del HRZ · duración aprox. 5–7 min.</p>'+
+  (REMOTE?'':'<div class="banner warn"><b>Modo local:</b> la base de datos institucional aún no está configurada. Su resultado quedará guardado <b>solo en este dispositivo</b>.</div>')+
+  '<div class="card"><h2>Identificación</h2>'+
+  '<label for="f-nombre">Nombre completo *</label><input type="text" id="f-nombre" autocomplete="name" value="'+esc(S.nombre)+'"><div class="err">'+esc(e.nombre||'')+'</div>'+
+  '<label>Cargo *</label><div class="radios">'+
+   ['Pediatra','Médico hospitalario'].map(c=>'<label><input type="radio" name="cargo" value="'+c+'"'+(S.cargo===c?' checked':'')+'> '+c+'</label>').join('')+'</div><div class="err">'+esc(e.cargo||'')+'</div>'+
+  '<label for="f-serv">Servicio</label><input type="text" id="f-serv" value="'+esc(S.servicio)+'">'+
+  '<div class="meta"><span>Fecha: <b>'+fmtDate(now)+'</b></span><span>Hora: <b>'+fmtTime(now)+'</b></span><span>(se registran automáticamente)</span></div></div>'+
+  '<p><a class="lnk" href="#resultados">Resultados de la socialización (administración)</a></p>';
+ },
+ ind25(){
+  return '<h1>¿Por qué estamos hablando de esto?</h1><p class="sub">Reingreso hospitalario por IRA en menores de 5 años · Servicio de Pediatría HRZ</p>'+
+  '<div class="card"><div class="year"><h2>2025</h2></div>'+
+  '<div class="tiles">'+tile('Mayo',3,57,'5,3 %')+tile('Junio',2,58,'3,4 %')+tile('Noviembre',1,38,'2,6 %')+'</div>'+
+  '<div style="margin-top:14px;text-align:center"><div class="big">0,9 %</div><div class="sub">Indicador acumulado 2025</div></div></div>'+
+  '<div class="quote">La desviación observada durante el segundo trimestre de 2025 dio origen a un <b>plan de mejora institucional</b>.</div>'+
+  '<p class="note">Los porcentajes mensuales no se comparan estadísticamente entre sí, debido al tamaño de los denominadores.</p>';
+ },
+ ind26(){
+  return '<h1>¿Por qué estamos hablando de esto?</h1><p class="sub">Resultados 2026</p>'+
+  '<div class="card"><div class="year"><h2>2026</h2></div>'+
+  '<div class="tiles">'+tile('Marzo',1,35,'2,9 %')+tile('Mayo',1,57,'1,8 %')+tile('Octubre',1,31,'3,2 %')+'</div>'+
+  '<div class="zero"><strong>4 meses consecutivos sin reingresos</strong><div class="mm"><span>Jun<i>0</i></span><span>Jul<i>0</i></span><span>Ago<i>0</i></span><span>Sep<i>0</i></span></div><div class="note">Entre junio y septiembre de 2026</div></div>'+
+  '<div style="margin-top:14px;text-align:center"><div class="big">0,8 %</div><div class="sub">Indicador acumulado 2026</div></div></div>'+
+  '<div class="quote">“El comportamiento global del indicador ha mejorado. Sin embargo, persisten reingresos puntuales. El objetivo no es evitar todo reingreso, sino disminuir aquellos potencialmente evitables mediante un egreso seguro.”</div>';
+ },
+ clave(s){
+  const c=CL[s.i];
+  return '<h1>Las 5 claves para un egreso seguro</h1>'+chain(s.i)+
+  '<div class="clave" style="--c:'+c.c+'"><div class="hd" style="background:'+c.c+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[c.k]+'</svg></div><div><div class="num">Clave '+(s.i+1)+' de 5</div><div class="nm">'+c.name+'</div></div></div>'+
+  '<div class="bd"><div class="qq">'+c.q+'</div>'+(c.intro?'<div class="sub">'+c.intro+'</div>':'<div class="sub">Verificar:</div>')+
+  '<ul>'+c.items.map(i=>'<li>'+i+'</li>').join('')+'</ul>'+(c.callout?'<div class="callout">“'+c.callout+'”</div>':'')+'</div></div>';
+ },
+ check(){
+  const n=S.checks.filter(Boolean).length;
+  return '<h1>Checklist final</h1><p class="sub">Marque cada componente para continuar al postest.</p>'+
+  '<div class="card" style="text-align:center;font-weight:800;color:var(--navy);font-size:15px">ESTABLE → TOLERA → TRATAMIENTO → ALARMAS → CONTROL</div>'+
+  '<div class="chk">'+CL.map((c,i)=>'<button type="button" data-act="chk" data-i="'+i+'" class="'+(S.checks[i]?'on':'')+'" aria-pressed="'+S.checks[i]+'"><span class="box">'+(S.checks[i]?'✓':'')+'</span><span><b>'+c.name+'</b><span>'+CHK_SUB[i]+'</span></span></button>').join('')+'</div>'+
+  '<div class="ask"><small>Antes de firmar el egreso</small>“¿Está estable, tolera, el cuidador comprende el tratamiento y las alarmas, y tiene claro el control?”</div>'+
+  '<p class="note" style="margin-top:8px">Marcados: '+n+' de 5</p>';
+ },
+ q(s){
+  const i=s.i, q=QS[i], ord=S.orders[i];
+  return '<div class="qn">Postest · Pregunta '+(i+1)+' de 5</div><div class="qt">'+esc(q.q)+'</div>'+
+  '<div class="opts">'+ord.map((oi,pos)=>'<button type="button" data-act="opt" data-o="'+oi+'" class="'+(S.answers[i]===oi?'sel':'')+'"><span class="lt">'+LET[pos]+'</span><span>'+esc(q.o[oi])+'</span></button>').join('')+'</div>'+
+  '<p class="note" style="margin-top:12px">La respuesta correcta se mostrará al finalizar el postest.</p>';
+ },
+ res(){
+  const r=S.result, ok=r.porcentaje>=80;
+  const msg={guardando:['warn','Guardando resultado…'],
+    remoto:['ok','Resultado registrado en la base de datos institucional.'],
+    local:['warn','<b>Modo local:</b> el resultado quedó guardado solo en este dispositivo (la base de datos no está configurada). No se consolida con otros participantes.'],
+    pendiente:['bad','No fue posible conectar con la base de datos. El resultado quedó guardado temporalmente en este dispositivo. <button class="btn" data-act="retrysave" style="min-height:34px;padding:4px 12px;margin-left:6px">Reintentar envío</button>']}[S.save]||['warn',''];
+  return '<h1>Resultado del postest</h1>'+
+  '<div class="card score"><div class="n" style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+r.correctas+'/5</div><div class="sub">'+r.porcentaje+' % · Intento '+r.intento+'</div></div>'+
+  (ok?'<div class="verdict ok">APROBADO – Ha completado satisfactoriamente la Socialización: Egreso seguro en IRA pediátrica.</div>'
+     :'<div class="verdict bad">NO APROBADO – Revise nuevamente las 5 claves para un egreso seguro y repita el postest.</div>')+
+  '<div class="banner '+msg[0]+'">'+msg[1]+'</div>'+
+  '<details><summary>Ver respuestas correctas</summary>'+QS.map((q,i)=>{
+     const good=S.answers[i]===q.c;
+     return '<div class="fb"><b>'+(i+1)+'.</b> '+(good?'<span class="g">Correcta</span>':'<span class="b">Incorrecta</span>')+'<br>Respuesta correcta: '+esc(q.o[q.c])+'</div>';
+  }).join('')+'</details>'+
+  (ok?'':'<div class="row"><button class="btn" data-act="review">Revisar las 5 claves</button><button class="btn pri" data-act="retry">Repetir postest</button></div>')+
+  (ok?'<div class="row"><button class="btn" data-act="retry">Repetir postest (opcional)</button></div>':'');
+ },
+ fin(){
+  return '<h1>Gracias, '+esc(S.nombre.split(' ')[0]||'')+'</h1>'+
+  '<div class="finalbox"><div class="sub" style="color:#b9d4e6;margin-bottom:8px">Antes de firmar el egreso, recuerde:</div>'+chain(-1)+
+  '<div class="q">Un reingreso no siempre es evitable. Un egreso seguro siempre debe ser nuestro objetivo.</div></div>'+
+  '<div class="row"><button class="btn pri" data-act="newp">Nueva participación</button></div>'+
+  '<p style="margin-top:14px"><a class="lnk" href="#resultados">Resultados de la socialización (administración)</a></p>';
+ }
+};
+
+/* ---------- navegación ---------- */
+function render(){
+  if(location.hash==='#resultados'){ renderAdmin(); return; }
+  const s=STEPS[S.step];
+  $('app').innerHTML=V[s.t](s);
+  $('nav').style.display='';
+  $('bar').style.width=(S.step/(STEPS.length-1)*100)+'%';
+  $('cnt').textContent='Paso '+(S.step+1)+' de '+STEPS.length;
+  const prev=$('prev'), next=$('next');
+  prev.disabled = S.step===0 || S.step===ST_RES;
+  next.style.visibility='visible';
+  next.textContent = S.step===0?'Iniciar': S.step===ST_QL?'Finalizar postest': S.step===ST_RES?'Continuar':'Siguiente';
+  let dis=false;
+  if(S.step===ST_CHECK) dis=!S.checks.every(Boolean);
+  if(s.t==='q') dis=S.answers[s.i]===undefined;
+  if(S.step===ST_FIN) next.style.visibility='hidden';
+  next.disabled=dis;
+}
+function goto(n){ S.step=n; render(); window.scrollTo(0,0); }
+function readReg(){
+  const n=$('f-nombre'), sv=$('f-serv'), c=document.querySelector('input[name=cargo]:checked');
+  if(n) S.nombre=n.value.trim().replace(/\s+/g,' ');
+  if(sv) S.servicio=sv.value.trim();
+  S.cargo=c?c.value:'';
+}
+function onNext(){
+  if(S.step===0){
+    readReg(); S.regErr={};
+    if(S.nombre.length<5 || S.nombre.indexOf(' ')<0) S.regErr.nombre='Escriba su nombre y apellido completos.';
+    if(!S.cargo) S.regErr.cargo='Seleccione su cargo.';
+    if(!S.servicio) S.servicio='Pediatría – Hospital Regional de Zipaquirá';
+    if(Object.keys(S.regErr).length){ render(); return; }
+    if(!S.sessionId) S.sessionId=genId();
+    goto(1); return;
+  }
+  if(S.step===ST_QL){ finalize(); goto(ST_RES); return; }
+  goto(S.step+1);
+}
+function onPrev(){
+  if(S.step===0) return;
+  if(S.step===1){ goto(0); return; }
+  goto(S.step-1);
+}
+function finalize(){
+  let c=0; QS.forEach((q,i)=>{ if(S.answers[i]===q.c) c++; });
+  const now=new Date(); S.intento++;
+  const pct=c*20;
+  const rec={sessionId:S.sessionId,nombre:S.nombre,cargo:S.cargo,servicio:S.servicio,
+    fecha:fmtDate(now),hora:fmtTime(now),ts:now.toISOString(),
+    correctas:c,porcentaje:pct,estado:pct>=80?'APROBADO':'NO APROBADO',intento:S.intento};
+  S.result=rec; S.save='guardando';
+  saveRecord(rec).then(st=>{ S.save=st; if(S.step===ST_RES && location.hash!=='#resultados') render(); });
+}
+
+/* ---------- eventos ---------- */
+$('prev').addEventListener('click',onPrev);
+$('next').addEventListener('click',onNext);
+$('app').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='chk'){ const i=+b.dataset.i; S.checks[i]=!S.checks[i]; render(); }
+  else if(a==='opt'){ S.answers[STEPS[S.step].i]=+b.dataset.o; render(); }
+  else if(a==='retry'){ S.answers=[]; S.orders=newOrders(); goto(ST_Q0); }
+  else if(a==='review'){ S.answers=[]; S.orders=newOrders(); goto(3); }
+  else if(a==='newp'){ Object.assign(S,{step:0,nombre:'',cargo:'',sessionId:'',checks:[false,false,false,false,false],answers:[],orders:newOrders(),intento:0,result:null,save:'',regErr:{}}); render(); window.scrollTo(0,0); }
+  else if(a==='retrysave'){ b.disabled=true; const n=await flushPending(); if(n>0 || !lsGet(LS_PEND).length){ S.save='remoto'; } render(); }
+  else if(a==='login'){ adminLogin(); }
+  else if(a==='logout'){ if(auth) auth.signOut(); }
+  else if(a==='refresh'){ renderAdmin(); }
+  else if(a==='pdf'){ makePDF(); }
+  else if(a==='csv'){ makeCSV(); }
+  else if(a==='xlsx'){ makeXLSX(); }
+});
+window.addEventListener('hashchange',()=>{ render(); window.scrollTo(0,0); });
+
+/* ---------- administración ---------- */
+const ADMIN={rows:[],user:null,msg:''};
+if(REMOTE){ auth.onAuthStateChanged(u=>{ ADMIN.user=u; if(location.hash==='#resultados') renderAdmin(); }); flushPending(); }
+
+function consolidate(recs){
+  const seen=new Set(), uniq=[];
+  recs.forEach(r=>{ const k=(r.sessionId||r.ts)+'_'+(r.intento||1); if(!seen.has(k)){ seen.add(k); uniq.push(r); } });
+  const by={};
+  uniq.forEach(r=>{ const k=r.sessionId||r.ts; if(!by[k]) by[k]={latest:r,n:0}; by[k].n++; if(r.ts>by[k].latest.ts) by[k].latest=r; });
+  return Object.values(by).map(o=>Object.assign({},o.latest,{intentos:o.n})).sort((a,b)=>a.ts<b.ts?-1:a.ts>b.ts?1:0);
+}
+function summary(rows){
+  const t=rows.length, a=rows.filter(r=>r.porcentaje>=80).length;
+  return {t:t,a:a,n:t-a,p:t?Math.round(a/t*100):0};
+}
+function adminShell(inner){
+  $('nav').style.display='none'; $('bar').style.width='100%';
+  $('app').innerHTML='<p><a class="lnk" href="#" data-home="1">← Volver a la actividad</a></p>'+inner;
+  const h=document.querySelector('[data-home]'); if(h) h.addEventListener('click',ev=>{ ev.preventDefault(); history.replaceState(null,'',location.pathname+location.search); render(); });
+}
+async function renderAdmin(){
+  if(REMOTE && !ADMIN.user){
+    adminShell('<h1>Resultados de la socialización</h1><div class="card"><h2>Acceso del responsable</h2>'+
+    '<label for="a-mail">Correo</label><input type="email" id="a-mail" autocomplete="username"><label for="a-pass">Contraseña</label><input type="password" id="a-pass" autocomplete="current-password">'+
+    '<div class="err">'+esc(ADMIN.msg)+'</div><div class="row"><button class="btn pri" data-act="login">Ingresar</button></div></div>');
+    return;
+  }
+  adminShell('<h1>Resultados de la socialización</h1><p class="sub">Cargando…</p>');
+  let recs=[];
+  try{
+    if(REMOTE){ await flushPending(); const snap=await withTimeout(db.ref(COL).once('value'),15000); snap.forEach(c=>{ recs.push(c.val()); }); }
+    else recs=lsGet(LS_LOCAL);
+  }catch(e){
+    adminShell('<h1>Resultados de la socialización</h1><div class="banner bad">No fue posible leer los registros ('+esc(e.code||e.message)+'). Verifique que la cuenta sea la del administrador definido en las reglas de Firestore.</div>'+
+      '<div class="row"><button class="btn" data-act="refresh">Reintentar</button><button class="btn" data-act="logout">Cerrar sesión</button></div>');
+    return;
+  }
+  const rows=consolidate(recs); ADMIN.rows=rows; const s=summary(rows);
+  adminShell('<h1>Resultados de la socialización</h1>'+
+   (REMOTE?'<div class="banner ok">Base de datos institucional conectada. Se muestran los registros de todos los participantes.</div>'
+          :'<div class="banner warn"><b>Modo local:</b> solo se muestran los registros guardados en <b>este navegador</b>. Para consolidar a todos los participantes configure Firebase (ver LEEME-configuracion.md).</div>')+
+   '<div class="sum">'+
+    '<div class="tile"><div class="m">Participantes</div><div class="f">'+s.t+'</div></div>'+
+    '<div class="tile"><div class="m">Aprobados</div><div class="f" style="color:var(--ok)">'+s.a+'</div></div>'+
+    '<div class="tile"><div class="m">No aprobados</div><div class="f" style="color:var(--bad)">'+s.n+'</div></div>'+
+    '<div class="tile"><div class="m">% aprobación</div><div class="f">'+s.p+' %</div></div></div>'+
+   '<div class="row" style="margin:0 0 12px"><button class="btn pri" data-act="pdf">Descargar informe PDF</button><button class="btn teal" data-act="xlsx">Descargar Excel</button><button class="btn" data-act="csv">Descargar CSV</button><button class="btn" data-act="refresh">Actualizar</button>'+(REMOTE?'<button class="btn" data-act="logout">Cerrar sesión</button>':'')+'</div>'+
+   '<div class="tw"><table><thead><tr><th>Nombre completo</th><th>Cargo</th><th>Servicio</th><th>Fecha</th><th>Hora</th><th>Correctas</th><th>%</th><th>Estado</th><th>Intentos</th></tr></thead><tbody>'+
+   (rows.length?rows.map(r=>'<tr><td>'+esc(r.nombre)+'</td><td>'+esc(r.cargo)+'</td><td>'+esc(r.servicio)+'</td><td>'+esc(r.fecha)+'</td><td>'+esc(r.hora)+'</td><td>'+esc(r.correctas)+'/5</td><td>'+esc(r.porcentaje)+' %</td><td class="'+(r.porcentaje>=80?'st-ok':'st-bad')+'">'+(r.porcentaje>=80?'APROBADO':'NO APROBADO')+'</td><td>'+esc(r.intentos)+'</td></tr>').join(''):'<tr><td colspan="9" class="sub">Aún no hay participantes registrados.</td></tr>')+
+   '</tbody></table></div><p class="note">Se muestra el resultado final (último intento) de cada participante.</p>');
+}
+async function adminLogin(){
+  const m=$('a-mail').value.trim(), p=$('a-pass').value;
+  try{ ADMIN.msg=''; await auth.signInWithEmailAndPassword(m,p); }
+  catch(e){ ADMIN.msg='No fue posible ingresar: revise correo y contraseña.'; renderAdmin(); }
+}
+
+/* ---------- exportaciones ---------- */
+const stamp=()=>{ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); };
+function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+const HEAD=['Nombre completo','Cargo','Servicio','Fecha','Hora','Respuestas correctas','Resultado (%)','Estado','Intentos'];
+const rowArr=r=>[r.nombre,r.cargo,r.servicio,r.fecha,r.hora,r.correctas,r.porcentaje,r.porcentaje>=80?'APROBADO':'NO APROBADO',r.intentos];
+const safe=v=>{ v=String(v==null?'':v); return /^[=+\-@\t\r]/.test(v)?"'"+v:v; };
+function makeCSV(){
+  const lines=[HEAD].concat(ADMIN.rows.map(rowArr)).map(r=>r.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(';'));
+  dl(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Resultados_Egreso_Seguro_IRA_'+stamp()+'.csv');
+}
+function makeXLSX(){
+  if(!window.XLSX){ alert('No se pudo cargar la librería de Excel. Use la descarga CSV.'); return; }
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([HEAD].concat(ADMIN.rows.map(r=>rowArr(r).map((v,i)=>i<5||i===7?safe(v):v))));
+  ws['!cols']=[{wch:34},{wch:20},{wch:34},{wch:12},{wch:8},{wch:12},{wch:12},{wch:14},{wch:9}];
+  XLSX.utils.book_append_sheet(wb,ws,'Participantes');
+  const s=summary(ADMIN.rows);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Total participantes',s.t],['Aprobados',s.a],['No aprobados',s.n],['% aprobación',s.p+' %'],['Criterio','>= 80 % (4 de 5)']]),'Resumen');
+  XLSX.writeFile(wb,'Resultados_Egreso_Seguro_IRA_'+stamp()+'.xlsx');
+}
+function makePDF(){
+  if(!window.jspdf){ alert('No se pudo cargar la librería de PDF. Verifique la conexión a internet.'); return; }
+  const rows=ADMIN.rows, s=summary(rows);
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  const W=210, M=16, NAVY=[11,58,91]; let y=0;
+  const ensure=h=>{ if(y+h>275){ doc.addPage(); y=20; } };
+  const H=t=>{ ensure(14); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text(t,M,y); y+=1.5; doc.setDrawColor(14,124,134); doc.setLineWidth(.5); doc.line(M,y,W-M,y); y+=6; doc.setTextColor(30,30,30); };
+  const P=(t,sz)=>{ doc.setFont('helvetica','normal'); doc.setFontSize(sz||10); const l=doc.splitTextToSize(t,W-2*M); ensure(l.length*5+2); doc.text(l,M,y); y+=l.length*5+2; };
+
+  doc.setFillColor(...NAVY); doc.rect(0,0,W,32,'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text('Hospital Regional de Zipaquirá',M,13);
+  doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.text('Servicio de Pediatría',M,20);
+  doc.setFontSize(9); doc.text('Evidencia institucional del cumplimiento del Plan de Mejora (Almera)',M,27);
+  doc.setTextColor(...NAVY); doc.setFont('helvetica','bold'); doc.setFontSize(16);
+  const tl=doc.splitTextToSize('Socialización: Egreso seguro en IRA pediátrica',W-2*M); doc.text(tl,M,43); y=43+tl.length*7+2;
+
+  H('1. Fecha o periodo de realización');
+  let per='Sin participantes registrados.';
+  if(rows.length){ const ts=rows.map(r=>r.ts).sort(); const a=fmtDate(new Date(ts[0])), b=fmtDate(new Date(ts[ts.length-1])); per=a===b?a:('Del '+a+' al '+b); }
+  P(per);
+  H('2. Objetivo de la socialización');
+  P('Socializar con los pediatras y médicos hospitalarios del Servicio de Pediatría del Hospital Regional de Zipaquirá los resultados del indicador institucional de reingreso hospitalario por Infección Respiratoria Aguda (IRA) en menores de 5 años y reforzar cinco elementos esenciales que deben verificarse antes del egreso. El objetivo no es afirmar que todos los reingresos son prevenibles, sino fortalecer un proceso de egreso seguro y disminuir aquellos reingresos potencialmente evitables.');
+  H('3. Temas socializados');
+  ['Comportamiento del indicador de reingreso por IRA.','ESTABLE: ¿está clínicamente listo para irse?','TOLERA: ¿puede mantenerse adecuadamente en casa?','TRATAMIENTO: ¿el cuidador sabe qué hacer en casa?','ALARMAS: ¿el cuidador sabe cuándo regresar?','CONTROL: ¿qué pasa después del egreso?'].forEach(t=>P('-  '+t));
+  H('4. Número total de participantes');
+  P(String(s.t));
+  H('5. Participantes');
+  ensure(30);
+  doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',
+    head:[['Nombre','Cargo','Fecha','Resultado','%','Estado']],
+    body:rows.length?rows.map(r=>[r.nombre,r.cargo,r.fecha,r.correctas+'/5',r.porcentaje+' %',r.porcentaje>=80?'APROBADO':'NO APROBADO']):[['Sin registros','','','','','']],
+    styles:{fontSize:8.5,cellPadding:2,overflow:'linebreak'},headStyles:{fillColor:NAVY,textColor:255},
+    columnStyles:{0:{cellWidth:56},1:{cellWidth:32},2:{cellWidth:22},3:{cellWidth:20},4:{cellWidth:14},5:{cellWidth:30}},
+    didParseCell:d=>{ if(d.section==='body'&&d.column.index===5){ d.cell.styles.fontStyle='bold'; d.cell.styles.textColor=d.cell.raw==='APROBADO'?[31,138,76]:[192,57,43]; } }});
+  y=doc.lastAutoTable.finalY+9;
+  ensure(40); H('6. Resumen');
+  doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',tableWidth:90,
+    body:[['Total participantes',String(s.t)],['Total aprobados',String(s.a)],['Total no aprobados',String(s.n)],['Porcentaje de aprobación',s.p+' %']],
+    styles:{fontSize:9.5,cellPadding:2},columnStyles:{0:{fontStyle:'bold',cellWidth:60},1:{cellWidth:30}}});
+  y=doc.lastAutoTable.finalY+9;
+  ensure(24); H('7. Criterio de aprobación');
+  P('Aprobado: igual o mayor a 80 % (mínimo 4 de 5 preguntas correctas). Se reporta el resultado final de cada participante.');
+  ensure(48); y+=6;
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...NAVY); doc.text('Responsable de la socialización:',M,y); y+=18;
+  doc.setDrawColor(60,60,60); doc.setLineWidth(.3); doc.line(M,y,M+75,y); y+=5;
+  doc.setTextColor(30,30,30); doc.setFont('helvetica','bold'); doc.text('Eduardo Acuña de la Rosa',M,y); y+=5;
+  doc.setFont('helvetica','normal'); doc.text('Coordinación de Pediatría',M,y); y+=5; doc.text('Hospital Regional de Zipaquirá',M,y);
+  const n=doc.getNumberOfPages(), now=new Date();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(110,110,110);
+    doc.text('Informe generado el '+fmtDate(now)+' '+fmtTime(now),M,289); doc.text('Página '+i+' de '+n,W-M,289,{align:'right'}); }
+  doc.save('Informe_Socializacion_Egreso_Seguro_IRA_'+stamp()+'.pdf');
+}
+
+render();
+})();
+</script>
+</body>
+</html>
