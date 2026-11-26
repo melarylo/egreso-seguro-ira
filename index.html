@@ -116,7 +116,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
 .sum .tile .f{font-size:28px}
 .tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-size:13px;min-width:720px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:900px}
 th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;white-space:nowrap}
 td{padding:8px 10px;border-top:1px solid #edf1f5}
 .st-ok{color:var(--ok);font-weight:800}.st-bad{color:var(--bad);font-weight:800}
@@ -237,15 +237,17 @@ const QS = [
 const LET=['A','B','C','D'];
 
 /* ---------- estado ---------- */
-const STEPS=[{t:'reg'},{t:'ind25'},{t:'ind26'},
+const STEPS=[{t:'reg'},
+  {t:'pq',i:0},{t:'pq',i:1},{t:'pq',i:2},{t:'pq',i:3},{t:'pq',i:4},
+  {t:'ind25'},{t:'ind26'},
   {t:'clave',i:0},{t:'clave',i:1},{t:'clave',i:2},{t:'clave',i:3},{t:'clave',i:4},
   {t:'check'},
   {t:'q',i:0},{t:'q',i:1},{t:'q',i:2},{t:'q',i:3},{t:'q',i:4},
   {t:'res'},{t:'fin'}];
-const ST_CHECK=8, ST_Q0=9, ST_QL=13, ST_RES=14, ST_FIN=15;
+const ST_PQL=5, ST_IND25=6, ST_CL0=8, ST_CHECK=13, ST_Q0=14, ST_QL=18, ST_RES=19, ST_FIN=20;
 const newOrders = () => QS.map(()=>shuffle([0,1,2,3]));
 const S={step:0,nombre:'',cargo:'',servicio:'Pediatría – Hospital Regional de Zipaquirá',sessionId:'',
-  checks:[false,false,false,false,false],answers:[],orders:newOrders(),intento:0,result:null,save:'',regErr:{}};
+  checks:[false,false,false,false,false],answers:[],orders:newOrders(),preAnswers:[],preOrders:newOrders(),preScore:null,intento:0,result:null,save:'',regErr:{}};
 
 /* ---------- guardado ---------- */
 async function saveRecord(rec){
@@ -276,7 +278,7 @@ const V={
  reg(){
   const now=new Date(), e=S.regErr;
   return '<h1>Socialización: Egreso seguro en IRA pediátrica</h1>'+
-  '<p class="sub">Actividad para pediatras y médicos hospitalarios del Servicio de Pediatría del HRZ · duración aprox. 5–7 min.</p>'+
+  '<p class="sub">Actividad para pediatras y médicos hospitalarios del Servicio de Pediatría del HRZ · pretest, socialización y postest · aprox. 7–9 min.</p>'+
   (REMOTE?'':'<div class="banner warn"><b>Modo local:</b> la base de datos institucional aún no está configurada. Su resultado quedará guardado <b>solo en este dispositivo</b>.</div>')+
   '<div class="card"><h2>Identificación</h2>'+
   '<label for="f-nombre">Nombre completo *</label><input type="text" id="f-nombre" autocomplete="name" value="'+esc(S.nombre)+'"><div class="err">'+esc(e.nombre||'')+'</div>'+
@@ -318,11 +320,14 @@ const V={
   '<p class="note" style="margin-top:8px">Marcados: '+n+' de 5</p>';
  },
  q(s){
-  const i=s.i, q=QS[i], ord=S.orders[i];
-  return '<div class="qn">Postest · Pregunta '+(i+1)+' de 5</div><div class="qt">'+esc(q.q)+'</div>'+
-  '<div class="opts">'+ord.map((oi,pos)=>'<button type="button" data-act="opt" data-o="'+oi+'" class="'+(S.answers[i]===oi?'sel':'')+'"><span class="lt">'+LET[pos]+'</span><span>'+esc(q.o[oi])+'</span></button>').join('')+'</div>'+
-  '<p class="note" style="margin-top:12px">La respuesta correcta se mostrará al finalizar el postest.</p>';
+  const pre=s.t==='pq', i=s.i, q=QS[i], ord=(pre?S.preOrders:S.orders)[i], A=pre?S.preAnswers:S.answers;
+  return '<div class="qn">'+(pre?'Pretest':'Postest')+' · Pregunta '+(i+1)+' de 5</div>'+
+  (pre&&i===0?'<div class="banner ok">Antes de comenzar: 5 preguntas de evaluación inicial, sin nota. Responda según su práctica habitual.</div>':'')+
+  '<div class="qt">'+esc(q.q)+'</div>'+
+  '<div class="opts">'+ord.map((oi,pos)=>'<button type="button" data-act="opt" data-o="'+oi+'" class="'+(A[i]===oi?'sel':'')+'"><span class="lt">'+LET[pos]+'</span><span>'+esc(q.o[oi])+'</span></button>').join('')+'</div>'+
+  '<p class="note" style="margin-top:12px">'+(pre?'En el pretest no se muestran las respuestas correctas.':'La respuesta correcta se mostrará al finalizar el postest.')+'</p>';
  },
+ pq(s){ return V.q(s); },
  res(){
   const r=S.result, ok=r.porcentaje>=80;
   const msg={guardando:['warn','Guardando resultado…'],
@@ -330,7 +335,7 @@ const V={
     local:['warn','<b>Modo local:</b> el resultado quedó guardado solo en este dispositivo (la base de datos no está configurada). No se consolida con otros participantes.'],
     pendiente:['bad','No fue posible conectar con la base de datos. El resultado quedó guardado temporalmente en este dispositivo. <button class="btn" data-act="retrysave" style="min-height:34px;padding:4px 12px;margin-left:6px">Reintentar envío</button>']}[S.save]||['warn',''];
   return '<h1>Resultado del postest</h1>'+
-  '<div class="card score"><div class="n" style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+r.correctas+'/5</div><div class="sub">'+r.porcentaje+' % · Intento '+r.intento+'</div></div>'+
+  '<div class="card score"><div class="n" style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+r.correctas+'/5</div><div class="sub">'+r.porcentaje+' % · Intento '+r.intento+'</div>'+(typeof r.pre==='number'?'<div class="sub" style="margin-top:6px">Pretest: <b>'+r.pre+'/5</b> → Postest: <b>'+r.correctas+'/5</b></div>':'')+'</div>'+
   (ok?'<div class="verdict ok">APROBADO – Ha completado satisfactoriamente la Socialización: Egreso seguro en IRA pediátrica.</div>'
      :'<div class="verdict bad">NO APROBADO – Revise nuevamente las 5 claves para un egreso seguro y repita el postest.</div>')+
   '<div class="banner '+msg[0]+'">'+msg[1]+'</div>'+
@@ -359,12 +364,13 @@ function render(){
   $('bar').style.width=(S.step/(STEPS.length-1)*100)+'%';
   $('cnt').textContent='Paso '+(S.step+1)+' de '+STEPS.length;
   const prev=$('prev'), next=$('next');
-  prev.disabled = S.step===0 || S.step===ST_RES;
+  prev.disabled = S.step===0 || S.step===ST_RES || S.step===ST_IND25;
   next.style.visibility='visible';
-  next.textContent = S.step===0?'Iniciar': S.step===ST_QL?'Finalizar postest': S.step===ST_RES?'Continuar':'Siguiente';
+  next.textContent = S.step===0?'Iniciar': S.step===ST_QL?'Finalizar postest': S.step===ST_PQL?'Continuar': S.step===ST_RES?'Continuar':'Siguiente';
   let dis=false;
   if(S.step===ST_CHECK) dis=!S.checks.every(Boolean);
   if(s.t==='q') dis=S.answers[s.i]===undefined;
+  if(s.t==='pq') dis=S.preAnswers[s.i]===undefined;
   if(S.step===ST_FIN) next.style.visibility='hidden';
   next.disabled=dis;
 }
@@ -385,6 +391,7 @@ function onNext(){
     if(!S.sessionId) S.sessionId=genId();
     goto(1); return;
   }
+  if(S.step===ST_PQL){ S.preScore=QS.reduce((a,q,i)=>a+(S.preAnswers[i]===q.c?1:0),0); goto(ST_IND25); return; }
   if(S.step===ST_QL){ finalize(); goto(ST_RES); return; }
   goto(S.step+1);
 }
@@ -399,7 +406,7 @@ function finalize(){
   const pct=c*20;
   const rec={sessionId:S.sessionId,nombre:S.nombre,cargo:S.cargo,servicio:S.servicio,
     fecha:fmtDate(now),hora:fmtTime(now),ts:now.toISOString(),
-    correctas:c,porcentaje:pct,estado:pct>=80?'APROBADO':'NO APROBADO',intento:S.intento};
+    correctas:c,porcentaje:pct,estado:pct>=80?'APROBADO':'NO APROBADO',intento:S.intento,pre:S.preScore};
   S.result=rec; S.save='guardando';
   saveRecord(rec).then(st=>{ S.save=st; if(S.step===ST_RES && location.hash!=='#resultados') render(); });
 }
@@ -411,10 +418,10 @@ $('app').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
   const a=b.dataset.act;
   if(a==='chk'){ const i=+b.dataset.i; S.checks[i]=!S.checks[i]; render(); }
-  else if(a==='opt'){ S.answers[STEPS[S.step].i]=+b.dataset.o; render(); }
+  else if(a==='opt'){ const st=STEPS[S.step]; (st.t==='pq'?S.preAnswers:S.answers)[st.i]=+b.dataset.o; render(); }
   else if(a==='retry'){ S.answers=[]; S.orders=newOrders(); goto(ST_Q0); }
-  else if(a==='review'){ S.answers=[]; S.orders=newOrders(); goto(3); }
-  else if(a==='newp'){ Object.assign(S,{step:0,nombre:'',cargo:'',sessionId:'',checks:[false,false,false,false,false],answers:[],orders:newOrders(),intento:0,result:null,save:'',regErr:{}}); render(); window.scrollTo(0,0); }
+  else if(a==='review'){ S.answers=[]; S.orders=newOrders(); goto(ST_CL0); }
+  else if(a==='newp'){ Object.assign(S,{step:0,nombre:'',cargo:'',sessionId:'',checks:[false,false,false,false,false],answers:[],orders:newOrders(),preAnswers:[],preOrders:newOrders(),preScore:null,intento:0,result:null,save:'',regErr:{}}); render(); window.scrollTo(0,0); }
   else if(a==='retrysave'){ b.disabled=true; const n=await flushPending(); if(n>0 || !lsGet(LS_PEND).length){ S.save='remoto'; } render(); }
   else if(a==='login'){ adminLogin(); }
   else if(a==='logout'){ if(auth) auth.signOut(); }
@@ -427,6 +434,7 @@ window.addEventListener('hashchange',()=>{ render(); window.scrollTo(0,0); });
 
 /* ---------- administración ---------- */
 const ADMIN={rows:[],user:null,msg:''};
+const mej=r=>typeof r.pre==='number'?((r.correctas-r.pre)*20>0?'+':'')+((r.correctas-r.pre)*20)+' pts':'—';
 if(REMOTE){ auth.onAuthStateChanged(u=>{ ADMIN.user=u; if(location.hash==='#resultados') renderAdmin(); }); flushPending(); }
 
 function consolidate(recs){
@@ -438,7 +446,10 @@ function consolidate(recs){
 }
 function summary(rows){
   const t=rows.length, a=rows.filter(r=>r.porcentaje>=80).length;
-  return {t:t,a:a,n:t-a,p:t?Math.round(a/t*100):0};
+  const wp=rows.filter(r=>typeof r.pre==='number');
+  const apre=wp.length?Math.round(wp.reduce((x,r)=>x+r.pre*20,0)/wp.length):null;
+  const apost=wp.length?Math.round(wp.reduce((x,r)=>x+r.porcentaje,0)/wp.length):null;
+  return {t:t,a:a,n:t-a,p:t?Math.round(a/t*100):0,apre:apre,apost:apost,np:wp.length};
 }
 function adminShell(inner){
   $('nav').style.display='none'; $('bar').style.width='100%';
@@ -470,10 +481,12 @@ async function renderAdmin(){
     '<div class="tile"><div class="m">Participantes</div><div class="f">'+s.t+'</div></div>'+
     '<div class="tile"><div class="m">Aprobados</div><div class="f" style="color:var(--ok)">'+s.a+'</div></div>'+
     '<div class="tile"><div class="m">No aprobados</div><div class="f" style="color:var(--bad)">'+s.n+'</div></div>'+
-    '<div class="tile"><div class="m">% aprobación</div><div class="f">'+s.p+' %</div></div></div>'+
+    '<div class="tile"><div class="m">% aprobación</div><div class="f">'+s.p+' %</div></div>'+
+    '<div class="tile"><div class="m">Prom. pretest</div><div class="f">'+(s.apre==null?'—':s.apre+' %')+'</div></div>'+
+    '<div class="tile"><div class="m">Prom. postest</div><div class="f">'+(s.apost==null?'—':s.apost+' %')+'</div></div></div>'+
    '<div class="row" style="margin:0 0 12px"><button class="btn pri" data-act="pdf">Descargar informe PDF</button><button class="btn teal" data-act="xlsx">Descargar Excel</button><button class="btn" data-act="csv">Descargar CSV</button><button class="btn" data-act="refresh">Actualizar</button>'+(REMOTE?'<button class="btn" data-act="logout">Cerrar sesión</button>':'')+'</div>'+
-   '<div class="tw"><table><thead><tr><th>Nombre completo</th><th>Cargo</th><th>Servicio</th><th>Fecha</th><th>Hora</th><th>Correctas</th><th>%</th><th>Estado</th><th>Intentos</th></tr></thead><tbody>'+
-   (rows.length?rows.map(r=>'<tr><td>'+esc(r.nombre)+'</td><td>'+esc(r.cargo)+'</td><td>'+esc(r.servicio)+'</td><td>'+esc(r.fecha)+'</td><td>'+esc(r.hora)+'</td><td>'+esc(r.correctas)+'/5</td><td>'+esc(r.porcentaje)+' %</td><td class="'+(r.porcentaje>=80?'st-ok':'st-bad')+'">'+(r.porcentaje>=80?'APROBADO':'NO APROBADO')+'</td><td>'+esc(r.intentos)+'</td></tr>').join(''):'<tr><td colspan="9" class="sub">Aún no hay participantes registrados.</td></tr>')+
+   '<div class="tw"><table><thead><tr><th>Nombre completo</th><th>Cargo</th><th>Servicio</th><th>Fecha</th><th>Hora</th><th>Pretest</th><th>Postest</th><th>%</th><th>Estado</th><th>Mejoría</th><th>Intentos</th></tr></thead><tbody>'+
+   (rows.length?rows.map(r=>'<tr><td>'+esc(r.nombre)+'</td><td>'+esc(r.cargo)+'</td><td>'+esc(r.servicio)+'</td><td>'+esc(r.fecha)+'</td><td>'+esc(r.hora)+'</td><td>'+(typeof r.pre==='number'?r.pre+'/5':'—')+'</td><td>'+esc(r.correctas)+'/5</td><td>'+esc(r.porcentaje)+' %</td><td class="'+(r.porcentaje>=80?'st-ok':'st-bad')+'">'+(r.porcentaje>=80?'APROBADO':'NO APROBADO')+'</td><td>'+mej(r)+'</td><td>'+esc(r.intentos)+'</td></tr>').join(''):'<tr><td colspan="11" class="sub">Aún no hay participantes registrados.</td></tr>')+
    '</tbody></table></div><p class="note">Se muestra el resultado final (último intento) de cada participante.</p>');
 }
 async function adminLogin(){
@@ -485,8 +498,8 @@ async function adminLogin(){
 /* ---------- exportaciones ---------- */
 const stamp=()=>{ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); };
 function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
-const HEAD=['Nombre completo','Cargo','Servicio','Fecha','Hora','Respuestas correctas','Resultado (%)','Estado','Intentos'];
-const rowArr=r=>[r.nombre,r.cargo,r.servicio,r.fecha,r.hora,r.correctas,r.porcentaje,r.porcentaje>=80?'APROBADO':'NO APROBADO',r.intentos];
+const HEAD=['Nombre completo','Cargo','Servicio','Fecha','Hora','Pretest (correctas de 5)','Postest (correctas de 5)','Postest (%)','Estado','Mejoría (puntos %)','Intentos postest'];
+const rowArr=r=>[r.nombre,r.cargo,r.servicio,r.fecha,r.hora,typeof r.pre==='number'?r.pre:'',r.correctas,r.porcentaje,r.porcentaje>=80?'APROBADO':'NO APROBADO',typeof r.pre==='number'?(r.correctas-r.pre)*20:'',r.intentos];
 const safe=v=>{ v=String(v==null?'':v); return /^[=+\-@\t\r]/.test(v)?"'"+v:v; };
 function makeCSV(){
   const lines=[HEAD].concat(ADMIN.rows.map(rowArr)).map(r=>r.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(';'));
@@ -495,11 +508,11 @@ function makeCSV(){
 function makeXLSX(){
   if(!window.XLSX){ alert('No se pudo cargar la librería de Excel. Use la descarga CSV.'); return; }
   const wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.aoa_to_sheet([HEAD].concat(ADMIN.rows.map(r=>rowArr(r).map((v,i)=>i<5||i===7?safe(v):v))));
-  ws['!cols']=[{wch:34},{wch:20},{wch:34},{wch:12},{wch:8},{wch:12},{wch:12},{wch:14},{wch:9}];
+  const ws=XLSX.utils.aoa_to_sheet([HEAD].concat(ADMIN.rows.map(r=>rowArr(r).map(v=>typeof v==='string'?safe(v):v))));
+  ws['!cols']=[{wch:34},{wch:20},{wch:34},{wch:12},{wch:8},{wch:14},{wch:14},{wch:11},{wch:14},{wch:12},{wch:12}];
   XLSX.utils.book_append_sheet(wb,ws,'Participantes');
   const s=summary(ADMIN.rows);
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Total participantes',s.t],['Aprobados',s.a],['No aprobados',s.n],['% aprobación',s.p+' %'],['Criterio','>= 80 % (4 de 5)']]),'Resumen');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Total participantes',s.t],['Aprobados',s.a],['No aprobados',s.n],['% aprobación',s.p+' %'],['Promedio pretest',s.apre==null?'':s.apre+' %'],['Promedio postest',s.apost==null?'':s.apost+' %'],['Criterio','>= 80 % (4 de 5)']]),'Resumen');
   XLSX.writeFile(wb,'Resultados_Egreso_Seguro_IRA_'+stamp()+'.xlsx');
 }
 function makePDF(){
@@ -525,25 +538,25 @@ function makePDF(){
   H('2. Objetivo de la socialización');
   P('Socializar con los pediatras y médicos hospitalarios del Servicio de Pediatría del Hospital Regional de Zipaquirá los resultados del indicador institucional de reingreso hospitalario por Infección Respiratoria Aguda (IRA) en menores de 5 años y reforzar cinco elementos esenciales que deben verificarse antes del egreso. El objetivo no es afirmar que todos los reingresos son prevenibles, sino fortalecer un proceso de egreso seguro y disminuir aquellos reingresos potencialmente evitables.');
   H('3. Temas socializados');
-  ['Comportamiento del indicador de reingreso por IRA.','ESTABLE: ¿está clínicamente listo para irse?','TOLERA: ¿puede mantenerse adecuadamente en casa?','TRATAMIENTO: ¿el cuidador sabe qué hacer en casa?','ALARMAS: ¿el cuidador sabe cuándo regresar?','CONTROL: ¿qué pasa después del egreso?'].forEach(t=>P('-  '+t));
+  ['Pretest y postest (5 preguntas de selección múltiple).','Comportamiento del indicador de reingreso por IRA.','ESTABLE: ¿está clínicamente listo para irse?','TOLERA: ¿puede mantenerse adecuadamente en casa?','TRATAMIENTO: ¿el cuidador sabe qué hacer en casa?','ALARMAS: ¿el cuidador sabe cuándo regresar?','CONTROL: ¿qué pasa después del egreso?'].forEach(t=>P('-  '+t));
   H('4. Número total de participantes');
   P(String(s.t));
   H('5. Participantes');
   ensure(30);
   doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',
-    head:[['Nombre','Cargo','Fecha','Resultado','%','Estado']],
-    body:rows.length?rows.map(r=>[r.nombre,r.cargo,r.fecha,r.correctas+'/5',r.porcentaje+' %',r.porcentaje>=80?'APROBADO':'NO APROBADO']):[['Sin registros','','','','','']],
-    styles:{fontSize:8.5,cellPadding:2,overflow:'linebreak'},headStyles:{fillColor:NAVY,textColor:255},
-    columnStyles:{0:{cellWidth:56},1:{cellWidth:32},2:{cellWidth:22},3:{cellWidth:20},4:{cellWidth:14},5:{cellWidth:30}},
-    didParseCell:d=>{ if(d.section==='body'&&d.column.index===5){ d.cell.styles.fontStyle='bold'; d.cell.styles.textColor=d.cell.raw==='APROBADO'?[31,138,76]:[192,57,43]; } }});
+    head:[['Nombre','Cargo','Fecha','Pretest','Postest','%','Estado']],
+    body:rows.length?rows.map(r=>[r.nombre,r.cargo,r.fecha,typeof r.pre==='number'?r.pre+'/5':'-',r.correctas+'/5',r.porcentaje+' %',r.porcentaje>=80?'APROBADO':'NO APROBADO']):[['Sin registros','','','','','','']],
+    styles:{fontSize:8,cellPadding:1.8,overflow:'linebreak'},headStyles:{fillColor:NAVY,textColor:255},
+    columnStyles:{0:{cellWidth:44},1:{cellWidth:28},2:{cellWidth:22},3:{cellWidth:18},4:{cellWidth:18},5:{cellWidth:13},6:{cellWidth:30}},
+    didParseCell:d=>{ if(d.section==='body'&&d.column.index===6){ d.cell.styles.fontStyle='bold'; d.cell.styles.textColor=d.cell.raw==='APROBADO'?[31,138,76]:[192,57,43]; } }});
   y=doc.lastAutoTable.finalY+9;
   ensure(40); H('6. Resumen');
-  doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',tableWidth:90,
-    body:[['Total participantes',String(s.t)],['Total aprobados',String(s.a)],['Total no aprobados',String(s.n)],['Porcentaje de aprobación',s.p+' %']],
-    styles:{fontSize:9.5,cellPadding:2},columnStyles:{0:{fontStyle:'bold',cellWidth:60},1:{cellWidth:30}}});
+  doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',tableWidth:115,
+    body:[['Total participantes',String(s.t)],['Total aprobados',String(s.a)],['Total no aprobados',String(s.n)],['Porcentaje de aprobación',s.p+' %'],['Promedio pretest',s.apre==null?'-':s.apre+' %'],['Promedio postest',s.apost==null?'-':s.apost+' %'],['Mejoría promedio',s.apre==null?'-':((s.apost-s.apre)>0?'+':'')+(s.apost-s.apre)+' puntos porcentuales']],
+    styles:{fontSize:9.5,cellPadding:2},columnStyles:{0:{fontStyle:'bold',cellWidth:60},1:{cellWidth:55}}});
   y=doc.lastAutoTable.finalY+9;
   ensure(24); H('7. Criterio de aprobación');
-  P('Aprobado: igual o mayor a 80 % (mínimo 4 de 5 preguntas correctas). Se reporta el resultado final de cada participante.');
+  P('Aprobado: igual o mayor a 80 % (mínimo 4 de 5 preguntas correctas). Se reporta el resultado final del postest de cada participante; el pretest es evaluación inicial sin nota.');
   ensure(48); y+=6;
   doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...NAVY); doc.text('Responsable de la socialización:',M,y); y+=18;
   doc.setDrawColor(60,60,60); doc.setLineWidth(.3); doc.line(M,y,M+75,y); y+=5;
